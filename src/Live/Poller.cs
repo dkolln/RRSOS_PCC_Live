@@ -107,7 +107,7 @@ namespace RRSOS.PCC.Live
                     .Num("oxygen", player.Oxygen)
                     .Num("health", player.Health)
                     .Num("thirst", player.Thirst)
-                    .Num("toxic", player.Toxic)
+                    .OptNum("toxic", player.Toxic)
                 .End()
                 .Begin("vitalsMax")
                     .OptNum("oxygen", player.OxygenMax)

@@ -242,6 +242,7 @@ Two things used to pool every planet in a save together, which only mattered onc
 
 ## Changes
 
+- **Plugin 0.18.1**: `player.vitals.toxic` can be `null`: the 2026-12-08 game update removed the player's toxic gauge, and the plugin now writes `null` instead of failing to update `live.json`.
 - **Plugin 0.18.0**: `blueprints.json` gains `itemUnlocks` and `storyUnlocks` (see above). Nothing else changes.
 - **Plugin 0.17.0**: `extractors[]` also lists harvesting robots (kind `harvester`, with the item they are set to), and each entry gains `supply` (the group ids its drone settings supply). The Factory tab counts an ore, gas or water source as supplied only when its product is on that list.
 - **Plugin 0.16.0**: `planet.power` gains `consumers[]` (what draws power, by kind) and a `name` on each generator and consumer. The dashboard shows both when the power gauge is clicked.
