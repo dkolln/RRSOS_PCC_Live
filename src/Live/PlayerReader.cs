@@ -21,7 +21,8 @@ namespace RRSOS.PCC.Live
         public float Oxygen;
         public float Health;
         public float Thirst;
-        public float Toxic;
+        /// <summary>The player's own toxic gauge. Null when the game has none (the 2026-12-08 game update removed it from the gauge handler).</summary>
+        public float? Toxic;
 
         /// <summary>The top of each gauge (the game keeps these in private fields). Null when they could not be read.</summary>
         public float? OxygenMax, HealthMax, ThirstMax, ToxicMax;
@@ -57,7 +58,7 @@ namespace RRSOS.PCC.Live
                 Oxygen = gauges.GetPlayerOxygenValue(),
                 Health = gauges.GetPlayerHealthValue(),
                 Thirst = gauges.GetPlayerThirstValue(),
-                Toxic = gauges.GetPlayerToxicValue(),
+                Toxic = ToxicOf(gauges),
                 OxygenMax = MaxOf(gauges, "_oxygenMaxValue"),
                 HealthMax = MaxOf(gauges, "_healthMaxValue"),
                 ThirstMax = MaxOf(gauges, "_thirstMaxValue"),
@@ -77,6 +78,21 @@ namespace RRSOS.PCC.Live
         {
             var equipment = player.Controller.GetPlayerEquipment();
             return equipment == null ? null : InventoryReader.Fragment(equipment.GetInventory());
+        }
+
+        // Looked up by name so a game version without a toxic gauge still loads and reports null instead of throwing every tick.
+        private static MethodInfo _toxicGetter;
+        private static bool _toxicGetterLooked;
+
+        private static float? ToxicOf(PlayerGaugesHandler gauges)
+        {
+            if (!_toxicGetterLooked)
+            {
+                _toxicGetter = typeof(PlayerGaugesHandler).GetMethod("GetPlayerToxicValue", BindingFlags.Instance | BindingFlags.Public, null, Type.EmptyTypes, null);
+                _toxicGetterLooked = true;
+            }
+
+            return _toxicGetter == null ? (float?)null : (float)_toxicGetter.Invoke(gauges, null);
         }
 
         // The gauge maximums are private network variables on the game's gauge handler.
